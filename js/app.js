@@ -438,20 +438,23 @@ function buildDetailHTML(data) {
 
     // Fields shown in the detail card — short ones (2-col), long ones (full-width)
     const shortFields = [
-        { label: "Journal",         value: v("Journal") },
-        { label: "Laboratory",      value: v("Laboratory") },
-        { label: "Culture Duration",value: v("Culture duration") },
-        { label: "Added by",        value: v("Added by") },
-        { label: "Date Added",      value: v("Date added") },
+        { label: "Journal",          value: v("Journal") },
+        { label: "Laboratory",       value: v("Laboratory") },
+        { label: "Culture Duration", value: v("Culture duration") },
     ];
 
     const longFields = [
-        { label: "Treatment / Cytokines",      value: v("Treatment/Cytokines") },
-        { label: "Gene / Protein Expression",  value: v("Gene/Protein expression") },
-        { label: "Methods of Generation",      value: v("Methods model generation") },
-        { label: "Recapitulated Hallmarks",    value: v("Recapitulated hallmarks") },
-        { label: "Noteworthy Findings",        value: v("Noteworthy findings") },
-        { label: "Notes",                      value: v("Notes") },
+        { label: "Treatment / Cytokines",     value: v("Treatment/Cytokines") },
+        { label: "Gene / Protein Expression", value: v("Gene/Protein expression"), splitSemicolon: true },
+        { label: "Methods of Generation",     value: v("Methods model generation") },
+        { label: "Recapitulated Hallmarks",   value: v("Recapitulated hallmarks") },
+        { label: "Noteworthy Findings",       value: v("Noteworthy findings") },
+    ];
+
+    const submissionFields = [
+        { label: "Submitted by", value: v("Added by") },
+        { label: "Date Added",   value: v("Date added") },
+        { label: "Notes",        value: v("Notes") },
     ];
 
     const shortHtml = shortFields
@@ -472,20 +475,44 @@ function buildDetailHTML(data) {
 
     const longHtml = longFields
         .filter(f => f.value)
-        .map(f => `
+        .map(f => {
+            const display = f.splitSemicolon
+                ? f.value.split(";").map(s => escHtml(s.trim())).filter(Boolean).join("<br>")
+                : escHtml(f.value);
+            return `
             <div class="detail-field detail-field--wide">
                 <span class="detail-label">${f.label}</span>
-                <span class="detail-value">${escHtml(f.value)}</span>
-            </div>`)
+                <span class="detail-value">${display}</span>
+            </div>`;
+        })
         .join("");
 
     const allHtml = shortHtml + doiHtml + longHtml;
 
-    if (!allHtml.trim()) {
+    const submissionHtml = submissionFields
+        .filter(f => f.value)
+        .map(f => `
+            <div class="detail-sub-field">
+                <span class="detail-sub-label">${f.label}:</span>
+                <span class="detail-sub-value">${escHtml(f.value)}</span>
+            </div>`)
+        .join("");
+
+    const mainSection  = allHtml.trim()
+        ? `<div class="detail-grid">${allHtml}</div>`
+        : "";
+    const subSection = submissionHtml
+        ? `<div class="detail-submission">
+               <span class="detail-submission-heading">Submission Info</span>
+               <div class="detail-submission-grid">${submissionHtml}</div>
+           </div>`
+        : "";
+
+    if (!mainSection && !subSection) {
         return '<div class="detail-card"><p class="detail-empty">No additional information recorded for this entry.</p></div>';
     }
 
-    return `<div class="detail-card"><div class="detail-grid">${allHtml}</div></div>`;
+    return `<div class="detail-card">${mainSection}${subSection}</div>`;
 }
 
 // ─── DATA LOADING ─────────────────────────────────────────────────────────────
