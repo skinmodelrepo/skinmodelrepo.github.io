@@ -152,7 +152,8 @@ const COLUMNS = [
         width: 85,
         hozAlign: "center",
         headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
+        headerFilterParams: { values: [], clearable: true },
+        headerFilterFunc: multiValueFilterFn,
         formatter: dimensionFormatter,
     },
     {
@@ -349,6 +350,7 @@ async function initTable() {
 
     // Populate multi-value list filters with individually split unique values
     [
+        { field: "2D/3D",          delimiter: /,/ },
         { field: "Type of Model",  delimiter: /,/ },
         { field: "Disease model",  delimiter: /,/ },
     ].forEach(({ field, delimiter }) => {
