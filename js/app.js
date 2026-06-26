@@ -85,6 +85,11 @@ function escHtml(str) {
         .replace(/"/g, "&quot;");
 }
 
+// Like escHtml but preserves newlines from the spreadsheet as <br> tags
+function escHtmlNl(str) {
+    return escHtml(str).replace(/\r\n|\r|\n/g, "<br>");
+}
+
 // ─── COLUMN DEFINITIONS ──────────────────────────────────────────────────────
 //
 // Visible by default (in order):
@@ -445,7 +450,7 @@ function buildDetailHTML(data) {
 
     const longFields = [
         { label: "Treatment / Cytokines",     value: v("Treatment/Cytokines") },
-        { label: "Gene / Protein Expression", value: v("Gene/Protein expression"), splitSemicolon: true },
+        { label: "Gene / Protein Expression", value: v("Gene/Protein expression") },
         { label: "Methods of Generation",     value: v("Methods model generation") },
         { label: "Recapitulated Hallmarks",   value: v("Recapitulated hallmarks") },
         { label: "Noteworthy Findings",       value: v("Noteworthy findings") },
@@ -475,16 +480,11 @@ function buildDetailHTML(data) {
 
     const longHtml = longFields
         .filter(f => f.value)
-        .map(f => {
-            const display = f.splitSemicolon
-                ? f.value.split(";").map(s => escHtml(s.trim())).filter(Boolean).join("<br>")
-                : escHtml(f.value);
-            return `
+        .map(f => `
             <div class="detail-field detail-field--wide">
                 <span class="detail-label">${f.label}</span>
-                <span class="detail-value">${display}</span>
-            </div>`;
-        })
+                <span class="detail-value">${escHtmlNl(f.value)}</span>
+            </div>`)
         .join("");
 
     const allHtml = shortHtml + doiHtml + longHtml;
@@ -494,7 +494,7 @@ function buildDetailHTML(data) {
         .map(f => `
             <div class="detail-sub-field">
                 <span class="detail-sub-label">${f.label}:</span>
-                <span class="detail-sub-value">${escHtml(f.value)}</span>
+                <span class="detail-sub-value">${escHtmlNl(f.value)}</span>
             </div>`)
         .join("");
 
