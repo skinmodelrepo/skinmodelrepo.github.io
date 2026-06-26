@@ -190,9 +190,7 @@ const COLUMNS = [
         title: "Cell Types",
         field: "Cell types included",
         width: 210,
-        headerFilter: "list",
-        headerFilterParams: { values: [], clearable: true },
-        headerFilterFunc: multiValueFilterFn,
+        headerFilter: "input",
         tooltip: (e, cell) => cell.getValue() || "",
         formatter: truncFormatter(36),
     },
@@ -351,9 +349,8 @@ async function initTable() {
 
     // Populate multi-value list filters with individually split unique values
     [
-        { field: "Type of Model",       delimiter: /,/ },
-        { field: "Disease model",       delimiter: /,/ },
-        { field: "Cell types included", delimiter: /[,;]/ },
+        { field: "Type of Model",  delimiter: /,/ },
+        { field: "Disease model",  delimiter: /,/ },
     ].forEach(({ field, delimiter }) => {
         const col = COLUMNS.find(c => c.field === field);
         if (col) col.headerFilterParams.values = extractMultiValues(data, field, delimiter);
