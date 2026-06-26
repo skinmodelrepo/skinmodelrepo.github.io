@@ -240,6 +240,10 @@ body {
     gap: 2px;
 }
 
+.col-toggle-panel[hidden] {
+    display: none !important;
+}
+
 .col-toggle-panel label {
     display: flex;
     align-items: center;
