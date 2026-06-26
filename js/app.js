@@ -289,6 +289,14 @@ const COLUMNS = [
         headerFilter: "input",
         visible: false,
     },
+    {
+        title: "Date Added",
+        field: "Date added",
+        width: 115,
+        hozAlign: "center",
+        headerFilter: "input",
+        visible: false,
+    },
 ];
 
 // Fields available in the Columns toggle panel (all hidden-by-default columns)
@@ -304,6 +312,7 @@ const TOGGLEABLE = [
     { field: "Noteworthy findings",       title: "Key Findings" },
     { field: "Notes",                     title: "Notes" },
     { field: "Added by",                  title: "Added by" },
+    { field: "Date added",                title: "Date Added" },
 ];
 
 // ─── TABLE INIT ───────────────────────────────────────────────────────────────
@@ -433,6 +442,7 @@ function buildDetailHTML(data) {
         { label: "Laboratory",      value: v("Laboratory") },
         { label: "Culture Duration",value: v("Culture duration") },
         { label: "Added by",        value: v("Added by") },
+        { label: "Date Added",      value: v("Date added") },
     ];
 
     const longFields = [
