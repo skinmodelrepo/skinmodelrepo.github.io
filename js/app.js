@@ -77,6 +77,26 @@ function expandFormatter() {
     return '<span class="expand-icon" aria-hidden="true">▶</span>';
 }
 
+// Custom filter for comma/semicolon-separated cell values:
+// selecting "HSE" matches a cell containing "HEE, HSE"
+function multiValueFilterFn(headerValue, rowValue) {
+    if (!headerValue) return true;
+    const parts = (rowValue || "").split(/[,;]/).map(s => s.trim()).filter(Boolean);
+    return parts.some(v => v.toLowerCase() === headerValue.toLowerCase());
+}
+
+// Extract sorted unique individual values from a multi-value field across all rows
+function extractMultiValues(data, field, delimiter) {
+    const seen = new Set();
+    data.forEach(row => {
+        (row[field] || "").split(delimiter).forEach(v => {
+            const t = v.trim();
+            if (t) seen.add(t);
+        });
+    });
+    return [...seen].sort((a, b) => a.localeCompare(b));
+}
+
 function escHtml(str) {
     return String(str)
         .replace(/&/g, "&amp;")
@@ -121,7 +141,8 @@ const COLUMNS = [
         field: "Type of Model",
         width: 175,
         headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
+        headerFilterParams: { values: [], clearable: true },
+        headerFilterFunc: multiValueFilterFn,
         tooltip: (e, cell) => cell.getValue() || "",
         formatter: truncFormatter(28),
     },
@@ -139,7 +160,8 @@ const COLUMNS = [
         field: "Disease model",
         width: 165,
         headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
+        headerFilterParams: { values: [], clearable: true },
+        headerFilterFunc: multiValueFilterFn,
         tooltip: (e, cell) => cell.getValue() || "",
     },
     {
@@ -168,7 +190,9 @@ const COLUMNS = [
         title: "Cell Types",
         field: "Cell types included",
         width: 210,
-        headerFilter: "input",
+        headerFilter: "list",
+        headerFilterParams: { values: [], clearable: true },
+        headerFilterFunc: multiValueFilterFn,
         tooltip: (e, cell) => cell.getValue() || "",
         formatter: truncFormatter(36),
     },
@@ -324,6 +348,16 @@ const TOGGLEABLE = [
 
 async function initTable() {
     const data = await loadData();
+
+    // Populate multi-value list filters with individually split unique values
+    [
+        { field: "Type of Model",       delimiter: /,/ },
+        { field: "Disease model",       delimiter: /,/ },
+        { field: "Cell types included", delimiter: /[,;]/ },
+    ].forEach(({ field, delimiter }) => {
+        const col = COLUMNS.find(c => c.field === field);
+        if (col) col.headerFilterParams.values = extractMultiValues(data, field, delimiter);
+    });
 
     table = new Tabulator("#table", {
         data,
