@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Model Database</title>
+    <link href="https://unpkg.com/tabulator-tables@6/dist/css/tabulator.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="header-brand">
+            <h1>Skin Model Database</h1>
+            <p>A curated collection of in vitro skin models from the literature</p>
+        </div>
+        <a href="#" target="_blank" rel="noopener" class="btn btn-submit" id="submit-btn">
+            + Submit a Model
+        </a>
+    </div>
+</header>
+
+<main class="site-main">
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-value" id="stat-total">–</span>
+            <span class="stat-label">Total Papers</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value" id="stat-2d">–</span>
+            <span class="stat-label">2D Models</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value" id="stat-3d">–</span>
+            <span class="stat-label">3D Models</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value" id="stat-diseases">–</span>
+            <span class="stat-label">Disease Models</span>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <input type="text" id="global-search" placeholder="Search all fields…" class="search-input" aria-label="Search all fields">
+            <button id="clear-filters" class="btn btn-secondary">Clear Filters</button>
+        </div>
+        <div class="toolbar-right">
+            <div class="col-toggle-wrapper">
+                <button id="col-toggle-btn" class="btn btn-secondary" aria-expanded="false" aria-controls="col-toggle-panel">
+                    Columns ▾
+                </button>
+                <div id="col-toggle-panel" class="col-toggle-panel" hidden role="dialog" aria-label="Toggle column visibility">
+                    <!-- populated by JS -->
+                </div>
+            </div>
+            <span id="active-count" class="active-count" aria-live="polite"></span>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <div id="table"></div>
+    </div>
+
+</main>
+
+<footer class="site-footer">
+    <p>
+        Skin Model Database ·
+        <a href="https://github.com/mkutmon/NGID-DataRepository" target="_blank" rel="noopener" id="footer-github">GitHub</a> ·
+        Contribute via <a href="#" target="_blank" rel="noopener" id="footer-form">Google Form</a>
+    </p>
+</footer>
+
+<script src="https://unpkg.com/tabulator-tables@6/dist/js/tabulator.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

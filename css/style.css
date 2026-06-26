@@ -1,0 +1,350 @@
+:root {
+    --primary:        #1565C0;
+    --primary-light:  #E3F2FD;
+    --primary-dark:   #0D47A1;
+    --bg:             #F5F7FA;
+    --surface:        #FFFFFF;
+    --text:           #1A1A2E;
+    --text-muted:     #6B7280;
+    --border:         #DDE3EC;
+    --radius:         6px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+.site-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+}
+
+.header-brand h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.header-brand p {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 2px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+}
+
+.btn-submit {
+    background: #fff;
+    color: var(--primary);
+    font-weight: 600;
+}
+.btn-submit:hover { background: var(--primary-light); }
+
+.btn-secondary {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--bg); }
+
+/* ── Stats bar ───────────────────────────────────────────────── */
+
+.stats-bar {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 32px;
+    border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────── */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.toolbar-left,
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-input {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    width: 280px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+}
+.search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.12);
+}
+
+.active-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    min-width: 100px;
+}
+
+/* ── Column toggle panel ─────────────────────────────────────── */
+
+.col-toggle-wrapper {
+    position: relative;
+}
+
+.col-toggle-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    padding: 12px 14px;
+    z-index: 300;
+    min-width: 260px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+}
+
+.col-toggle-panel label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    white-space: nowrap;
+    user-select: none;
+}
+.col-toggle-panel label:hover { background: var(--bg); }
+
+.col-toggle-panel input[type="checkbox"] {
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+/* ── Table wrapper ───────────────────────────────────────────── */
+
+.site-main { min-height: calc(100vh - 56px); }
+
+.table-wrapper {
+    padding: 12px 24px 24px;
+}
+
+/* ── Footer ──────────────────────────────────────────────────── */
+
+.site-footer {
+    text-align: center;
+    padding: 18px 24px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.site-footer a {
+    color: var(--primary);
+    text-decoration: none;
+}
+.site-footer a:hover { text-decoration: underline; }
+
+/* ── Tabulator theme overrides ───────────────────────────────── */
+
+#table .tabulator {
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    font-size: 13px !important;
+    font-family: inherit !important;
+}
+
+#table .tabulator-header {
+    background: var(--primary-light) !important;
+    border-bottom: 2px solid var(--primary) !important;
+}
+
+#table .tabulator-col {
+    background: var(--primary-light) !important;
+    border-right: 1px solid var(--border) !important;
+}
+
+#table .tabulator-col-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: var(--primary-dark) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+#table .tabulator-header-filter input,
+#table .tabulator-header-filter select {
+    font-size: 12px !important;
+    font-family: inherit !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 3px !important;
+    background: #fff !important;
+}
+
+#table .tabulator-row {
+    border-bottom: 1px solid var(--border) !important;
+}
+
+#table .tabulator-row:hover {
+    background: #EFF6FF !important;
+}
+
+#table .tabulator-row.tabulator-row-even {
+    background: #FAFBFD !important;
+}
+
+#table .tabulator-row.tabulator-row-even:hover {
+    background: #EFF6FF !important;
+}
+
+#table .tabulator-cell {
+    padding: 8px 10px !important;
+    border-right: 1px solid var(--border) !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#table .tabulator-cell a {
+    color: var(--primary);
+    text-decoration: none;
+}
+#table .tabulator-cell a:hover { text-decoration: underline; }
+
+#table .tabulator-frozen {
+    background: inherit !important;
+}
+
+/* ── Badges and check marks ──────────────────────────────────── */
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+.badge-2d   { background: #FFF3E0; color: #BF360C; }
+.badge-3d   { background: #E3F2FD; color: #0D47A1; }
+.badge-2d3d { background: #F3E5F5; color: #6A1B9A; }
+
+.check-yes  { color: #2E7D32; font-weight: 700; }
+.check-no   { color: #BDBDBD; }
+
+/* ── Responsive ──────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+    .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 12px 0;
+        gap: 10px;
+    }
+
+    .stats-bar {
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        padding: 10px 20px;
+    }
+
+    .toolbar {
+        padding: 10px 16px;
+    }
+
+    .table-wrapper {
+        padding: 8px 8px 16px;
+    }
+
+    .search-input {
+        width: 180px;
+    }
+
+    .col-toggle-panel {
+        grid-template-columns: 1fr;
+        right: auto;
+        left: 0;
+    }
+}
