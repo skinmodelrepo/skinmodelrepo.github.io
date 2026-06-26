@@ -18,6 +18,9 @@ const LOCAL_CSV       = "data/models.csv";
 
 let table;
 
+// Track which rows are currently expanded so state survives re-renders
+const expandedRows = new Set();
+
 document.addEventListener("DOMContentLoaded", () => {
     if (GOOGLE_FORM_URL) {
         document.getElementById("submit-btn").href = GOOGLE_FORM_URL;
@@ -70,6 +73,10 @@ function truncFormatter(maxLen) {
     };
 }
 
+function expandFormatter() {
+    return '<span class="expand-icon" aria-hidden="true">▶</span>';
+}
+
 function escHtml(str) {
     return String(str)
         .replace(/&/g, "&amp;")
@@ -79,16 +86,55 @@ function escHtml(str) {
 }
 
 // ─── COLUMN DEFINITIONS ──────────────────────────────────────────────────────
+//
+// Visible by default (in order):
+//   expand toggle · Type of Model · 2D/3D · Disease · Author · Year ·
+//   Paper Title · Cell Types · Immune Cells · Histology · IF
+//
+// Hidden (toggleable via Columns button, and shown in the row detail panel):
+//   DOI · Journal · Laboratory · Hallmarks · Methods · Culture Duration ·
+//   Treatment · Gene/Protein · Key Findings · Notes · Added by
 
 const COLUMNS = [
+    // ── Expand toggle (non-data column) ──
     {
-        title: "Paper Title",
-        field: "Paper title",
-        frozen: true,
-        minWidth: 240,
-        maxWidth: 380,
-        headerFilter: "input",
-        formatter: titleFormatter,
+        title: "",
+        field: "_expand",
+        width: 34,
+        minWidth: 34,
+        hozAlign: "center",
+        headerSort: false,
+        resizable: false,
+        headerFilter: false,
+        formatter: expandFormatter,
+        cssClass: "expand-col",
+    },
+
+    // ── Visible by default ────────────────
+    {
+        title: "Model Type",
+        field: "Type of Model",
+        width: 175,
+        headerFilter: "list",
+        headerFilterParams: { valuesLookup: true, clearable: true },
+        tooltip: (e, cell) => cell.getValue() || "",
+        formatter: truncFormatter(28),
+    },
+    {
+        title: "2D/3D",
+        field: "2D/3D",
+        width: 85,
+        hozAlign: "center",
+        headerFilter: "list",
+        headerFilterParams: { valuesLookup: true, clearable: true },
+        formatter: dimensionFormatter,
+    },
+    {
+        title: "Disease",
+        field: "Disease model",
+        width: 165,
+        headerFilter: "list",
+        headerFilterParams: { valuesLookup: true, clearable: true },
         tooltip: (e, cell) => cell.getValue() || "",
     },
     {
@@ -105,45 +151,12 @@ const COLUMNS = [
         headerFilter: "input",
     },
     {
-        title: "Journal",
-        field: "Journal",
-        width: 180,
+        title: "Paper Title",
+        field: "Paper title",
+        minWidth: 240,
+        maxWidth: 400,
         headerFilter: "input",
-        tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(32),
-    },
-    {
-        title: "DOI",
-        field: "DOI",
-        width: 80,
-        hozAlign: "center",
-        formatter: doiFormatter,
-        headerFilter: false,
-    },
-    {
-        title: "2D/3D",
-        field: "2D/3D",
-        width: 85,
-        hozAlign: "center",
-        headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
-        formatter: dimensionFormatter,
-    },
-    {
-        title: "Model Type",
-        field: "Type of Model",
-        width: 175,
-        headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
-        tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(28),
-    },
-    {
-        title: "Disease",
-        field: "Disease model",
-        width: 165,
-        headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
+        formatter: titleFormatter,
         tooltip: (e, cell) => cell.getValue() || "",
     },
     {
@@ -155,11 +168,13 @@ const COLUMNS = [
         formatter: truncFormatter(36),
     },
     {
-        title: "Laboratory",
-        field: "Laboratory",
-        width: 155,
-        headerFilter: "input",
-        tooltip: (e, cell) => cell.getValue() || "",
+        title: "Immune Cells",
+        field: "Immune cell inclusion",
+        width: 120,
+        hozAlign: "center",
+        formatter: yesNoFormatter,
+        headerFilter: "list",
+        headerFilterParams: { valuesLookup: true, clearable: true },
     },
     {
         title: "Histology",
@@ -179,60 +194,85 @@ const COLUMNS = [
         headerFilter: "list",
         headerFilterParams: { valuesLookup: true, clearable: true },
     },
+
+    // ── Hidden by default (toggleable + in row detail) ────────────────
     {
-        title: "Immune Cells",
-        field: "Immune cell inclusion",
-        width: 125,
+        title: "DOI",
+        field: "DOI",
+        width: 80,
         hozAlign: "center",
-        formatter: yesNoFormatter,
-        headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
+        formatter: doiFormatter,
+        headerFilter: false,
+        visible: false,
+    },
+    {
+        title: "Journal",
+        field: "Journal",
+        width: 180,
+        headerFilter: "input",
+        tooltip: (e, cell) => cell.getValue() || "",
+        formatter: truncFormatter(32),
+        visible: false,
+    },
+    {
+        title: "Laboratory",
+        field: "Laboratory",
+        width: 155,
+        headerFilter: "input",
+        tooltip: (e, cell) => cell.getValue() || "",
+        visible: false,
     },
     {
         title: "Hallmarks",
         field: "Recapitulated hallmarks",
-        width: 200,
+        width: 220,
         headerFilter: "input",
         tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(34),
+        formatter: truncFormatter(38),
+        visible: false,
     },
     {
         title: "Methods",
         field: "Methods model generation",
-        width: 200,
+        width: 220,
         headerFilter: "input",
         tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(34),
+        formatter: truncFormatter(38),
+        visible: false,
     },
     {
         title: "Culture Duration",
         field: "Culture duration",
         width: 132,
         headerFilter: "input",
+        visible: false,
     },
     {
         title: "Treatment",
         field: "Treatment/Cytokines",
-        width: 175,
+        width: 185,
         headerFilter: "input",
         tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(30),
+        formatter: truncFormatter(32),
+        visible: false,
     },
     {
         title: "Gene/Protein Expr.",
         field: "Gene/Protein expression",
-        width: 175,
+        width: 185,
         headerFilter: "input",
         tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(30),
+        formatter: truncFormatter(32),
+        visible: false,
     },
     {
         title: "Key Findings",
         field: "Noteworthy findings",
-        width: 240,
+        width: 250,
         headerFilter: "input",
         tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(42),
+        formatter: truncFormatter(44),
+        visible: false,
     },
     {
         title: "Notes",
@@ -251,12 +291,11 @@ const COLUMNS = [
     },
 ];
 
-// Fields shown in the column-visibility toggle panel
+// Fields available in the Columns toggle panel (all hidden-by-default columns)
 const TOGGLEABLE = [
+    { field: "DOI",                       title: "DOI" },
+    { field: "Journal",                   title: "Journal" },
     { field: "Laboratory",                title: "Laboratory" },
-    { field: "Histology",                 title: "Histology" },
-    { field: "IF",                        title: "IF" },
-    { field: "Immune cell inclusion",     title: "Immune Cells" },
     { field: "Recapitulated hallmarks",   title: "Hallmarks" },
     { field: "Methods model generation",  title: "Methods" },
     { field: "Culture duration",          title: "Culture Duration" },
@@ -281,6 +320,7 @@ async function initTable() {
         placeholder: "No records match the current filters.",
         resizableColumns: true,
         headerFilterLiveFilterDelay: 250,
+        rowFormatter: addDetailPanel,
     });
 
     table.on("tableBuilt", () => {
@@ -294,6 +334,12 @@ async function initTable() {
         const shown = rows.length;
         document.getElementById("active-count").textContent =
             shown < total ? `Showing ${shown} of ${total}` : `${total} records`;
+    });
+
+    table.on("rowClick", (e, row) => {
+        // Don't expand when clicking links, inputs, selects, or buttons
+        if (e.target.closest("a, input, select, button")) return;
+        toggleRowDetail(row);
     });
 
     // Global search (OR across key text fields)
@@ -320,6 +366,116 @@ async function initTable() {
         document.getElementById("active-count").textContent =
             `${table.getData().length} records`;
     });
+}
+
+// ─── ROW DETAIL PANEL ─────────────────────────────────────────────────────────
+
+// Called by Tabulator's rowFormatter on every (re-)render of a row
+function addDetailPanel(row) {
+    const el = row.getElement();
+    // Avoid duplicate panels on re-render
+    if (el.querySelector(".row-detail")) return;
+
+    const detail = document.createElement("div");
+    detail.className = "row-detail";
+    detail.innerHTML = buildDetailHTML(row.getData());
+    el.appendChild(detail);
+
+    // Restore open state if this row was expanded before re-render
+    const id = rowId(row.getData());
+    if (expandedRows.has(id)) {
+        el.classList.add("row-expanded");
+        detail.style.display = "block";
+        const icon = el.querySelector(".expand-icon");
+        if (icon) icon.textContent = "▼";
+        row.normalizeHeight();
+    }
+}
+
+function toggleRowDetail(row) {
+    const el     = row.getElement();
+    const detail = el.querySelector(".row-detail");
+    if (!detail) return;
+
+    const icon   = el.querySelector(".expand-icon");
+    const isOpen = el.classList.contains("row-expanded");
+    const id     = rowId(row.getData());
+
+    if (isOpen) {
+        el.classList.remove("row-expanded");
+        detail.style.display = "none";
+        if (icon) icon.textContent = "▶";
+        expandedRows.delete(id);
+    } else {
+        el.classList.add("row-expanded");
+        detail.style.display = "block";
+        if (icon) icon.textContent = "▼";
+        expandedRows.add(id);
+    }
+
+    row.normalizeHeight();
+}
+
+// Stable identifier for a row (used to restore expand state after re-render)
+function rowId(data) {
+    return data["DOI"] || data["Paper title"] || JSON.stringify(data);
+}
+
+function buildDetailHTML(data) {
+    function v(key) { return (data[key] || "").trim(); }
+
+    const doi    = v("DOI");
+    const doiUrl = doi ? (doi.startsWith("http") ? doi : `https://doi.org/${doi}`) : "";
+
+    // Fields shown in the detail card — short ones (2-col), long ones (full-width)
+    const shortFields = [
+        { label: "Journal",         value: v("Journal") },
+        { label: "Laboratory",      value: v("Laboratory") },
+        { label: "Culture Duration",value: v("Culture duration") },
+        { label: "Added by",        value: v("Added by") },
+    ];
+
+    const longFields = [
+        { label: "Treatment / Cytokines",      value: v("Treatment/Cytokines") },
+        { label: "Gene / Protein Expression",  value: v("Gene/Protein expression") },
+        { label: "Methods of Generation",      value: v("Methods model generation") },
+        { label: "Recapitulated Hallmarks",    value: v("Recapitulated hallmarks") },
+        { label: "Noteworthy Findings",        value: v("Noteworthy findings") },
+        { label: "Notes",                      value: v("Notes") },
+    ];
+
+    const shortHtml = shortFields
+        .filter(f => f.value)
+        .map(f => `
+            <div class="detail-field">
+                <span class="detail-label">${f.label}</span>
+                <span class="detail-value">${escHtml(f.value)}</span>
+            </div>`)
+        .join("");
+
+    const doiHtml = doiUrl
+        ? `<div class="detail-field">
+               <span class="detail-label">DOI</span>
+               <span class="detail-value"><a href="${doiUrl}" target="_blank" rel="noopener">${escHtml(doi)}</a></span>
+           </div>`
+        : "";
+
+    const longHtml = longFields
+        .filter(f => f.value)
+        .map(f => `
+            <div class="detail-field detail-field--wide">
+                <span class="detail-label">${f.label}</span>
+                <span class="detail-value">${escHtml(f.value)}</span>
+            </div>`)
+        .join("");
+
+    const allHtml = shortHtml + doiHtml + longHtml;
+
+    if (!allHtml.trim()) {
+        return '<div class="detail-card"><p class="detail-empty">No additional information recorded for this entry.</p></div>';
+    }
+
+    return `<div class="detail-card"><div class="detail-grid">${allHtml}</div></div>`;
 }
 
 // ─── DATA LOADING ─────────────────────────────────────────────────────────────
@@ -349,10 +505,10 @@ function loadData() {
 // ─── STATS ────────────────────────────────────────────────────────────────────
 
 function updateStats(data) {
-    const total     = data.length;
-    const count2D   = data.filter(r => (r["2D/3D"] || "").trim().toUpperCase() === "2D").length;
-    const count3D   = data.filter(r => (r["2D/3D"] || "").trim().toUpperCase() === "3D").length;
-    const diseases  = new Set(
+    const total    = data.length;
+    const count2D  = data.filter(r => (r["2D/3D"] || "").trim().toUpperCase() === "2D").length;
+    const count3D  = data.filter(r => (r["2D/3D"] || "").trim().toUpperCase() === "3D").length;
+    const diseases = new Set(
         data
             .map(r => (r["Disease model"] || "").trim())
             .filter(d => d && d.toLowerCase() !== "normal skin" && d !== "—")

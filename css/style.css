@@ -395,6 +395,99 @@ body {
 .check-yes  { color: var(--teal-dark); font-weight: 700; }
 .check-no   { color: #BDBDBD; }
 
+/* ── Row expand / detail panel ──────────────────────────────── */
+
+#table .tabulator-row {
+    cursor: pointer;
+}
+
+.expand-col .tabulator-col-title { font-size: 0 !important; } /* hide "title" text */
+
+.expand-icon {
+    font-size: 9px;
+    color: var(--teal-dark);
+    opacity: 0.55;
+    transition: opacity 0.15s;
+    pointer-events: none;
+}
+
+#table .tabulator-row:hover .expand-icon {
+    opacity: 1;
+}
+
+#table .tabulator-row.row-expanded {
+    background: var(--teal-light) !important;
+}
+
+#table .tabulator-row.row-expanded .expand-icon {
+    opacity: 1;
+    color: var(--purple);
+}
+
+.row-detail {
+    display: none;
+    padding: 14px 20px 18px 52px;
+    background: linear-gradient(135deg, #f0fafb 0%, #f7f0fc 100%);
+    border-top: 2px solid var(--teal);
+}
+
+.detail-card {
+    max-width: 1100px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 28px;
+}
+
+.detail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.detail-field--wide {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+}
+.detail-field--wide:first-of-type { border-top: none; }
+
+.detail-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--teal-dark);
+}
+
+.detail-value {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    white-space: normal;
+}
+
+.detail-value a {
+    color: var(--teal-dark);
+    text-decoration: none;
+    word-break: break-all;
+}
+.detail-value a:hover {
+    color: var(--purple);
+    text-decoration: underline;
+}
+
+.detail-empty {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
 /* ── Responsive ──────────────────────────────────────────────── */
 
 @media (max-width: 768px) {
@@ -420,4 +513,7 @@ body {
     }
 
     .footer-inner { padding: 14px 16px; }
+
+    .row-detail { padding: 12px 14px 16px 14px; }
+    .detail-grid { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
 }
