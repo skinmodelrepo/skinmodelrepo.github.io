@@ -23,7 +23,15 @@ const expandedRows = new Set();
 
 document.addEventListener("DOMContentLoaded", () => {
     if (GOOGLE_FORM_URL) {
-        document.getElementById("submit-btn").href = GOOGLE_FORM_URL;
+        // Form is live: turn the gray placeholder button into a working link
+        const submitBtn = document.getElementById("submit-btn");
+        submitBtn.href = GOOGLE_FORM_URL;
+        submitBtn.target = "_blank";
+        submitBtn.rel = "noopener";
+        submitBtn.classList.remove("btn-disabled");
+        submitBtn.removeAttribute("aria-disabled");
+        submitBtn.removeAttribute("title");
+        document.getElementById("submit-note").hidden = true;
         document.getElementById("footer-form").href = GOOGLE_FORM_URL;
     }
     if (GITHUB_URL) {
@@ -114,11 +122,14 @@ function escHtmlNl(str) {
 //
 // Visible by default (in order):
 //   expand toggle · Type of Model · 2D/3D · Disease · Author · Year ·
-//   Paper Title · Cell Types · Immune Cells · Histology · IF
+//   Paper Title · Histology · IF
 //
 // Hidden (toggleable via Columns button, and shown in the row detail panel):
 //   DOI · Journal · Laboratory · Hallmarks · Methods · Culture Duration ·
 //   Treatment · Gene/Protein · Key Findings · Notes · Added by
+//
+// Detail panel only (no table column, not searchable):
+//   Cell Types · Immune Cells
 
 const COLUMNS = [
     // ── Expand toggle (non-data column) ──
@@ -186,23 +197,6 @@ const COLUMNS = [
         headerFilter: "input",
         formatter: titleFormatter,
         tooltip: (e, cell) => cell.getValue() || "",
-    },
-    {
-        title: "Cell Types",
-        field: "Cell types included",
-        width: 210,
-        headerFilter: "input",
-        tooltip: (e, cell) => cell.getValue() || "",
-        formatter: truncFormatter(36),
-    },
-    {
-        title: "Immune Cells",
-        field: "Immune cell inclusion",
-        width: 120,
-        hozAlign: "center",
-        formatter: yesNoFormatter,
-        headerFilter: "list",
-        headerFilterParams: { valuesLookup: true, clearable: true },
     },
     {
         title: "Histology",
@@ -399,7 +393,7 @@ async function initTable() {
         }
         const searchFields = [
             "Paper title", "First Author", "Journal", "Disease model",
-            "Cell types included", "Type of Model", "Laboratory",
+            "Type of Model", "Laboratory",
             "Noteworthy findings", "Recapitulated hallmarks",
         ];
         table.setFilter([searchFields.map(f => ({ field: f, type: "like", value: term }))]);
@@ -479,9 +473,11 @@ function buildDetailHTML(data) {
         { label: "Journal",          value: v("Journal") },
         { label: "Laboratory",       value: v("Laboratory") },
         { label: "Culture Duration", value: v("Culture duration") },
+        { label: "Immune Cells",     value: v("Immune cell inclusion") },
     ];
 
     const longFields = [
+        { label: "Cell Types Included",       value: v("Cell types included") },
         { label: "Treatment / Cytokines",     value: v("Treatment/Cytokines") },
         { label: "Gene / Protein Expression", value: v("Gene/Protein expression") },
         { label: "Methods of Generation",     value: v("Methods model generation") },
