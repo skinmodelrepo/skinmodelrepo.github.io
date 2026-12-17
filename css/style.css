@@ -122,6 +122,27 @@ body {
     box-shadow: 0 3px 10px rgba(77,191,197,0.45);
 }
 
+/* Submit button while the form is not available yet */
+.submit-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.btn-disabled,
+.btn-disabled:hover {
+    background: #C4C9D1;
+    color: #fff;
+    box-shadow: none;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.submit-note {
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
 .btn-secondary {
     background: var(--surface);
     color: var(--text);
