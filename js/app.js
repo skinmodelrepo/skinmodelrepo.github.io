@@ -472,12 +472,12 @@ function buildDetailHTML(data) {
     const shortFields = [
         { label: "Journal",          value: v("Journal") },
         { label: "Laboratory",       value: v("Laboratory") },
-        { label: "Culture Duration", value: v("Culture duration") },
-        { label: "Immune Cells",     value: v("Immune cell inclusion") },
     ];
 
     const longFields = [
         { label: "Cell Types Included",       value: v("Cell types included") },
+        { label: "Immune Cells",              value: v("Immune cell inclusion") },
+        { label: "Culture Duration",          value: v("Culture duration") },
         { label: "Treatment / Cytokines",     value: v("Treatment/Cytokines") },
         { label: "Gene / Protein Expression", value: v("Gene/Protein expression") },
         { label: "Methods of Generation",     value: v("Methods model generation") },
